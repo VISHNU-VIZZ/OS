@@ -1,0 +1,65 @@
+# Page Replacement Algorithms in Python
+
+def fifo(pages, frames):
+    memory = []
+    page_faults = 0
+    for page in pages:
+        if page not in memory:
+            if len(memory) < frames:
+                memory.append(page)
+            else:
+                memory.pop(0)
+                memory.append(page)
+            page_faults += 1
+    return page_faults
+
+
+def lru(pages, frames):
+    memory = []
+    page_faults = 0
+    for page in pages:
+        if page in memory:
+            memory.remove(page)
+            memory.append(page)
+        else:
+            if len(memory) < frames:
+                memory.append(page)
+            else:
+                memory.pop(0)
+                memory.append(page)
+            page_faults += 1
+    return page_faults
+
+
+def optimal(pages, frames):
+    memory = []
+    page_faults = 0
+    for i in range(len(pages)):
+        page = pages[i]
+        if page not in memory:
+            if len(memory) < frames:
+                memory.append(page)
+            else:
+                future = pages[i+1:]
+                indices = []
+                for mem_page in memory:
+                    if mem_page in future:
+                        indices.append(future.index(mem_page))
+                    else:
+                        indices.append(float('inf'))
+                replace_index = indices.index(max(indices))
+                memory[replace_index] = page
+            page_faults += 1
+    return page_faults
+
+
+# Sample input
+pages = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2]
+frames = 3
+
+# Call algorithms
+print("Page Reference String:", pages)
+print("Total Frames:", frames)
+print("FIFO Page Faults:", fifo(pages, frames))
+print("LRU Page Faults:", lru(pages, frames))
+print("Optimal Page Faults:", optimal(pages, frames))

@@ -1,0 +1,96 @@
+# Banker's Algorithm (Deadlock Avoidance) in Python
+
+def is_safe(n, m, available, max_demand, allocation):
+    need = [[max_demand[i][j] - allocation[i][j] for j in range(m)] for i in range(n)]
+    finish = [False] * n
+    work = available.copy()
+    safe_sequence = []
+
+    while len(safe_sequence) < n:
+        allocated = False
+        for i in range(n):
+            if not finish[i]:
+                if all(need[i][j] <= work[j] for j in range(m)):
+                    for j in range(m):
+                        work[j] += allocation[i][j]
+                    safe_sequence.append("P" + str(i))
+                    finish[i] = True
+                    allocated = True
+        if not allocated:
+            break
+
+    if len(safe_sequence) == n:
+        return True, safe_sequence
+    else:
+        return False, []
+
+
+# Inputs
+n = 3  # number of processes
+m = 3  # number of resources
+available = [3, 3, 2]
+
+max_demand = [
+    [7, 5, 3],
+    [3, 2, 2],
+    [9, 0, 2]
+]
+
+allocation = [
+    [0, 1, 0],
+    [2, 0, 0],
+    [3, 0, 2]
+]
+
+safe, sequence = is_safe(n, m, available, max_demand, allocation)
+
+if safe:
+    print("✅ System is in a SAFE state.")
+    print("Safe Sequence:", " -> ".join(sequence))
+else:
+    print("❌ System is in an UNSAFE state (Deadlock Possible).")
+
+# ------------------------------------------------------
+# Deadlock Detection
+# ------------------------------------------------------
+
+processes = ["P1", "P2", "P3"]
+
+allocation = [
+    [0, 1, 0],
+    [2, 0, 0],
+    [3, 0, 3]
+]
+
+max_need = [
+    [7, 5, 3],
+    [3, 2, 2],
+    [9, 0, 2]
+]
+
+available = [3, 3, 2]
+n = len(processes)
+m = len(available)
+
+need = [[max_need[i][j] - allocation[i][j] for j in range(m)] for i in range(n)]
+finish = [False] * n
+safe_seq = []
+
+while True:
+    found = False
+    for i in range(n):
+        if not finish[i]:
+            if all(need[i][j] <= available[j] for j in range(m)):
+                for j in range(m):
+                    available[j] += allocation[i][j]
+                finish[i] = True
+                safe_seq.append(processes[i])
+                found = True
+    if not found:
+        break
+
+if all(finish):
+    print("✅ No Deadlock Detected.")
+    print("Safe Sequence:", " -> ".join(safe_seq))
+else:
+    print("⚠️ Deadlock Detected. No safe sequence possible.")

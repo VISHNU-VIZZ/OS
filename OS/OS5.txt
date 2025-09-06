@@ -1,0 +1,47 @@
+MAX_BLOCKS = 100
+
+def main():
+    memory = [0] * MAX_BLOCKS  # 0 = free, 1 = allocated
+
+    while True:
+        # Count free blocks
+        free_blocks = memory.count(0)
+        print(f"\nTotal Free Blocks Available: {free_blocks}")
+
+        try:
+            start_block = int(input("Enter the starting block of the file: "))
+            length = int(input("Enter the length of the file (number of blocks): "))
+        except ValueError:
+            print("Invalid input. Please enter integers only.")
+            continue
+
+        allocation_success = True
+
+        # Check for valid and free block range
+        for i in range(start_block, start_block + length):
+            if i >= MAX_BLOCKS or memory[i] == 1:
+                allocation_success = False
+                break
+
+        if allocation_success:
+            print("Allocated Blocks:", end=" ")
+            for i in range(start_block, start_block + length):
+                memory[i] = 1
+                print(i, end=" ")
+            print(f"\nFile allocated successfully from block {start_block} to block {start_block + length - 1}")
+        else:
+            print("File allocation failed. Not enough contiguous free blocks available or invalid start block.")
+
+        try:
+            choice = int(input("\nDo you want to allocate another file? (1 = Yes, 0 = No): "))
+        except ValueError:
+            print("Invalid choice. Exiting.")
+            break
+
+        if choice != 1:
+            break
+
+    print("Exiting file allocation program.")
+
+if __name__ == "__main__":
+    main()
